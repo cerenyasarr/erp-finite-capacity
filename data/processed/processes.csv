@@ -1,0 +1,7 @@
+code,process_name,machines
+P1,Printing,M1 M2 M3
+P2,1st Dry Lamination,M4 M5 M6
+P2b,2nd Dry Lamination,M4 M5 M6
+P3,Extrusion,M7 M8
+P4,Slitting,M9 M10 M11 M12 M13
+P5,Bag Making,M14 M15

@@ -1,0 +1,6 @@
+processes,machines,running_meter,group_speed,pooled_load_pct
+P1,M1 M2 M3,23500166,450.0,56.7
+P2+P2b,M4 M5 M6,25953373,450.0,62.6
+P3,M7 M8,19328740,400.0,52.4
+P4,M9 M10 M11 M12 M13,19070163,250.0,82.8
+P5,M14 M15,6872947,140.0,53.3
