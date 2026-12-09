@@ -5,7 +5,8 @@ Literature references will be linked to the week-1 survey in
 `docs/references.md`. Assumptions are listed in
 [`data_cleaning.md`](data_cleaning.md#4-modelling-assumptions).
 
-Status: sections 1–8 are implemented. Plots and a single `run_all` script are next.
+Status: sections 1–9 are implemented. `python -m src.run_all` reproduces
+every number and chart in this document.
 
 ## 1. Data adapter (`src/load_data.py`)
 
@@ -200,6 +201,19 @@ orders, mean flow time (completion − release), makespan, number of machines
 used, mean utilisation of the machines used, and solver time. The main
 objective is unweighted total tardiness, because the direction of the
 priority field is unknown.
+
+## 9. Charts (`src/plots.py`)
+
+| File | Shows |
+|---|---|
+| `results/load_heatmap_infinite_plan.png` | Load per machine and day in the ERP plan: red = overload, white = idle |
+| `results/load_heatmap_cpsat.png` | The same for CP-SAT: no day above 100 % |
+| `results/gantt_erp_executed.png`, `results/gantt_cpsat.png` | Machine timelines; tardy orders in orange |
+| `results/tardiness_by_method.png` | Total tardiness per method with the CP-SAT lower bound |
+
+The heatmaps share one colour scale and one day range so they can be placed
+side by side. Colours are a blue–grey–red diverging scale centred on 100 %,
+and the categorical colours come from a colour-blind-safe palette.
 
 ## Not possible with this data
 

@@ -6,9 +6,36 @@ An ERP/MRP plan assumes infinite capacity: it looks fine on paper but cannot be
 executed on the real machines. This project turns such a plan into a feasible
 finite-capacity schedule and measures the difference.
 
-> Status: week 2, work in progress. Done: data adapter and cleaning, the
-> infinite-capacity (MRP) plan and overload analysis, schedule validator,
-> "ERP plan as executed", EDD and SPT dispatching, CP-SAT. Next: plots, run_all.
+> Status: week 2. The full pipeline is in place: data adapter and cleaning,
+> the infinite-capacity (MRP) plan with overload analysis, a schedule
+> validator, "ERP plan as executed", EDD and SPT dispatching, CP-SAT, metrics
+> and charts. Still open: references, ERP adapter guide, team page.
+
+## Results
+
+| Method | Feasible | Total tardiness (days) | Tardy orders |
+|---|---|---|---|
+| Infinite-capacity plan (ERP/MRP output) | **no**: 191 machine overlaps | 0 on paper | 0 on paper |
+| ERP plan as executed | yes | 4,930 | 59 of 59 |
+| EDD dispatching | yes | 673 | 29 |
+| SPT dispatching | yes | 507 | 14 |
+| CP-SAT (120 s) | yes | 346 | 11 |
+| CP-SAT lower bound | | 220 | |
+
+![Total tardiness by method](results/tardiness_by_method.png)
+
+The ERP plan overloads 6 machines (up to 890 % of a day's capacity) while
+9 machines stay idle:
+
+![Load of the infinite-capacity plan](results/load_heatmap_infinite_plan.png)
+
+CP-SAT uses every machine and never exceeds 100 %. Tardiness that remains
+comes mainly from printer M3, the only machine that can print 8–9 colours:
+
+![CP-SAT machine timeline](results/gantt_cpsat.png)
+
+Full table: [`results/summary.md`](results/summary.md). Methods and
+reasoning: [`docs/methods.md`](docs/methods.md).
 
 ## Data
 
@@ -22,26 +49,30 @@ See [`data/README.md`](data/README.md) and
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.load_data       # raw xlsx -> data/processed/*.csv + cleaning_log.md
-python -m src.infinite_plan   # MRP plan + overload analysis -> results/
-python -m src.dispatching     # ERP plan as executed, EDD, SPT -> results/
-python -m src.cpsat_scheduler # CP-SAT (120 s; pass seconds as argument) -> results/
+python -m src.run_all                 # everything (~2 min, CP-SAT runs 120 s)
+python -m src.run_all --cpsat-time 30 # quicker CP-SAT run
+python -m src.run_all --reuse-cpsat   # keep the saved CP-SAT schedule
 python -m pytest
 ```
+
+Each step can also run on its own: `python -m src.load_data`,
+`src.infinite_plan`, `src.dispatching`, `src.cpsat_scheduler`.
 
 ## Layout
 
 ```
-data/raw/            original dataset (unchanged)
-data/processed/      cleaned tables (generated)
-src/config.py        paths, assumptions, parameters
-src/load_data.py     data adapter and cleaning
-src/infinite_plan.py MRP backward plan + CRP overload analysis
-src/dispatching.py   ERP plan as executed, EDD and SPT dispatching
-src/cpsat_scheduler.py CP-SAT flexible job shop (min total tardiness)
-src/validate.py      schedule feasibility checks
-src/metrics.py       tardiness, flow time, makespan, utilisation
-results/             schedules and analysis output (generated)
-tests/               pytest
-docs/                data cleaning, methods, references
+data/raw/               original dataset (unchanged)
+data/processed/         cleaned tables + cleaning log (generated)
+src/config.py           paths, assumptions, parameters
+src/load_data.py        data adapter and cleaning
+src/infinite_plan.py    MRP backward plan + CRP overload analysis
+src/dispatching.py      ERP plan as executed, EDD and SPT dispatching
+src/cpsat_scheduler.py  CP-SAT flexible job shop (min total tardiness)
+src/validate.py         schedule feasibility checks
+src/metrics.py          tardiness, flow time, makespan, utilisation
+src/plots.py            heatmaps, Gantt charts, comparison chart
+src/run_all.py          full pipeline -> results/
+results/                schedules, metrics, charts (generated)
+tests/                  pytest (38 tests)
+docs/                   data cleaning, methods
 ```

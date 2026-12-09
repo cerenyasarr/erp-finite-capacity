@@ -119,5 +119,6 @@ docs/team.md            task distribution + meeting notes — WAIT for the user'
 - Done (2nd step): `src/validate.py`, `src/metrics.py`, `src/dispatching.py` (ERP plan as executed, EDD, SPT via Giffler–Thompson with earliest-completion machine choice); 30 tests pass. Total tardiness: ERP-as-executed 4,930 d (59/59 late), EDD 673 d (29 late), SPT 507 d (14 late, but order 7 is 87 d late). M3-only work = 99.4 days vs 64-day horizon.
 - Ceren did not know EDD/SPT; explain new methods simply (in Turkish) before or while implementing them.
 - Done (3rd step): `src/cpsat_scheduler.py` (optional intervals, AddMaxEquality tardiness, SPT hint, seed 42, 8 workers, 120 s). 120 s runs give ~339–346 d total tardiness, 11–13 tardy, lower bound 219.6 d (gap ~36 %). Objective is recomputed from the solution (objective_value was observed to differ at time limit). 35 tests pass.
-- Next: plots (Gantt, daily load), run_all, docs/references.md (needs survey reference list), docs/erp_adapter.md, docs/team.md (wait for Ceren).
+- Done (4th step): `src/plots.py` (load heatmaps, Gantt, tardiness bar chart; dataviz reference palette), `src/run_all.py` (`--cpsat-time`, `--reuse-cpsat`) -> results/metrics.csv, summary.md, PNGs. README has results + charts. 38 tests pass.
+- Next: docs/references.md (needs the survey's reference list from Ceren), docs/erp_adapter.md, docs/team.md (wait for Ceren's task distribution).
 - Task distribution: the user will provide it at the end.
