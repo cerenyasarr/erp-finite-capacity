@@ -9,7 +9,7 @@ finite-capacity schedule and measures the difference.
 > Status: week 2. The full pipeline is in place: data adapter and cleaning,
 > the infinite-capacity (MRP) plan with overload analysis, a schedule
 > validator, "ERP plan as executed", EDD and SPT dispatching, CP-SAT, metrics
-> and charts. Still open: references, ERP adapter guide, team page.
+> and charts, references and an ERP adapter guide. Still open: team page.
 
 ## Results
 
@@ -74,5 +74,15 @@ src/plots.py            heatmaps, Gantt charts, comparison chart
 src/run_all.py          full pipeline -> results/
 results/                schedules, metrics, charts (generated)
 tests/                  pytest (38 tests)
-docs/                   data cleaning, methods
+docs/                   data cleaning, methods, references, ERP adapter guide
 ```
+
+## Documents
+
+| Instructor's question | Where |
+|---|---|
+| Bibliography and references | [`docs/references.md`](docs/references.md) |
+| Where the data came from and how it was cleaned | [`data/README.md`](data/README.md), [`docs/data_cleaning.md`](docs/data_cleaning.md), [`data/processed/cleaning_log.md`](data/processed/cleaning_log.md) |
+| Which methods were used and why | [`docs/methods.md`](docs/methods.md) |
+| How the course ERP data will be plugged in | [`docs/erp_adapter.md`](docs/erp_adapter.md) |
+| Task distribution | `docs/team.md` (to be added) |

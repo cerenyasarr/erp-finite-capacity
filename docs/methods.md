@@ -1,8 +1,9 @@
 # Methods
 
 This document describes each method in the pipeline and why we use it.
-Literature references will be linked to the week-1 survey in
-`docs/references.md`. Assumptions are listed in
+Citations (author, year) refer to [`references.md`](references.md), which
+holds the week-1 survey's references and a table of which reference supports
+which method. Assumptions are listed in
 [`data_cleaning.md`](data_cleaning.md#4-modelling-assumptions).
 
 Status: sections 1–9 are implemented. `python -m src.run_all` reproduces
@@ -16,6 +17,9 @@ every number and chart in this document.
 **Why.** The course ERP export is not available yet. Keeping all
 source-specific code in one adapter means that, later, only a new adapter
 that writes the same tables is needed; every scheduling method stays the same.
+This follows industrial practice, where the ERP stays the system of record
+and a separate scheduling layer reads orders and routings from it (Barták et
+al., 2010; Fraunhofer ICNAP, 2025).
 
 ## 2. Infinite-capacity baseline: MRP backward plan (`src/infinite_plan.py`)
 
@@ -28,7 +32,9 @@ is ignored, so a machine may run several jobs at the same time.
 **Why.** The dataset contains no plan, so we create the plan an MRP system
 would produce. This is our "ERP output" to compare against. Backward
 scheduling with infinite capacity is standard MRP logic: it releases work as
-late as possible and assumes lead times can always be met.
+late as possible and assumes lead times can always be met. Ignored capacity
+and fixed lead times are the known weaknesses of MRP (Billington et al., 1983;
+Buchmeister et al., 2019), and this baseline makes them visible.
 
 **Result.** On paper the plan is perfect: every order finishes exactly on its
 deadline. The only warning MRP would give is that order 7 must start
@@ -44,8 +50,9 @@ compute a **pooled** load per machine group: the group's total work divided by
 the combined speed of all its machines over the horizon, without setups.
 
 **Why.** Capacity requirements planning (CRP) is the step after MRP that
-checks a plan against capacity. The pooled load tells two kinds of overload
-apart:
+checks a plan against capacity; finite-capacity MRP approaches start from the
+same check (Wuttipornpun & Yenradee, 2004; Rossi & Pero, 2011). The pooled
+load tells two kinds of overload apart:
 
 - **Unavoidable:** above 100 % even if the work is shared perfectly. No
   schedule can fix this.
@@ -75,7 +82,10 @@ from the plan itself: all work goes to the fastest machine. The exception is
 **M3**. 35 orders need 8–9 colours and only M3 can print them, which loads M3
 to about 155 % of the horizon. Rebalancing cannot remove that bottleneck, so
 some tardiness is unavoidable. The finite-capacity methods below must
-therefore (a) use the idle machines and (b) sequence the M3 queue well.
+therefore (a) use the idle machines and (b) sequence the M3 queue well. This
+is the bottleneck view of the theory of constraints: the constrained resource
+sets the output of the whole plant (Duclos & Spencer, 1995; Wuttipornpun &
+Yenradee, 2007).
 
 ## 4. ERP plan as executed (`src/dispatching.py`)
 
@@ -115,8 +125,9 @@ fast machine is about to free up.
 **Why.** Dispatching rules are the simplest and most widely used way to turn
 work into a feasible schedule on the shop floor. They are fast and easy to
 explain, which makes them the natural baseline: an optimisation method is
-only worth its cost if it beats them. EDD targets due dates; SPT clears short
-jobs quickly. Comparing both shows the trade-off.
+only worth its cost if it beats them (Panwalkar & Iskander, 1977; Blackstone
+et al., 1982). EDD targets due dates; SPT clears short jobs quickly. Comparing
+both shows the trade-off.
 
 ## Results so far
 
@@ -169,9 +180,11 @@ shows how far from optimal the solution can be at most.
 
 **Why.** Dispatching rules make one greedy decision at a time and never
 revisit it. CP-SAT considers machine choice and sequence together and keeps
-improving the whole schedule. The flexible job shop with optional intervals
-is the standard way to model it in CP-SAT. Starting from the dispatching
-schedule guarantees the result is never worse than the best rule.
+improving the whole schedule. Our problem is a flexible job shop
+(Dauzère-Pérès et al., 2024), and constraint programming with optional
+intervals is a proven way to solve such problems (Meng et al., 2021; Kovács
+et al., 2021; Lan & Berkhout, 2025). Starting from the dispatching schedule
+guarantees the result is never worse than the best rule.
 
 **Notes.**
 - With a time limit and parallel workers the search is not fully
@@ -218,5 +231,8 @@ and the categorical colours come from a colour-blind-safe palette.
 ## Not possible with this data
 
 Machine-learning estimates of processing times need realized (actual)
-durations, which the dataset does not contain. This is future work for when
-the ERP data is available.
+durations, which the dataset does not contain. Studies that do this learn
+from recorded operation times or ERP lead times (Müller & Grumbach, 2023;
+Krupnik-Worek & Skoczypiec, 2026; Talonpoika, 2026). This is future work for
+when the ERP data is available. An LLM interface for planners (Abgaryan et
+al., 2024; Grumbach & Görlitz, 2026) is also future work.

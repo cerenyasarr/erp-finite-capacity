@@ -120,5 +120,6 @@ docs/team.md            task distribution + meeting notes — WAIT for the user'
 - Ceren did not know EDD/SPT; explain new methods simply (in Turkish) before or while implementing them.
 - Done (3rd step): `src/cpsat_scheduler.py` (optional intervals, AddMaxEquality tardiness, SPT hint, seed 42, 8 workers, 120 s). 120 s runs give ~339–346 d total tardiness, 11–13 tardy, lower bound 219.6 d (gap ~36 %). Objective is recomputed from the solution (objective_value was observed to differ at time limit). 35 tests pass.
 - Done (4th step): `src/plots.py` (load heatmaps, Gantt, tardiness bar chart; dataviz reference palette), `src/run_all.py` (`--cpsat-time`, `--reuse-cpsat`) -> results/metrics.csv, summary.md, PNGs. README has results + charts. 38 tests pass.
-- Next: docs/references.md (needs the survey's reference list from Ceren), docs/erp_adapter.md, docs/team.md (wait for Ceren's task distribution).
+- Done (5th step): docs/references.md (43 survey references copied from the Claude Docs survey + dataset + software + method→reference table), citations added to docs/methods.md, docs/erp_adapter.md, README "Documents" table mapping the instructor's 4 questions to files.
+- Next: docs/team.md — wait for Ceren's task distribution; never invent names or tasks.
 - Task distribution: the user will provide it at the end.
