@@ -19,8 +19,8 @@ finite-capacity schedule and measures the difference.
 | ERP plan as executed | yes | 4,930 | 59 of 59 |
 | EDD dispatching | yes | 673 | 29 |
 | SPT dispatching | yes | 507 | 14 |
-| CP-SAT (120 s) | yes | 346 | 11 |
-| CP-SAT lower bound | | 220 | |
+| CP-SAT (best of 5 runs × 120 s) | yes | 323 | 10 |
+| Proven lower bound | | 294 | |
 
 ![Total tardiness by method](results/tardiness_by_method.png)
 
@@ -30,7 +30,9 @@ The ERP plan overloads 6 machines (up to 890 % of a day's capacity) while
 ![Load of the infinite-capacity plan](results/load_heatmap_infinite_plan.png)
 
 CP-SAT uses every machine and never exceeds 100 %. Tardiness that remains
-comes mainly from printer M3, the only machine that can print 8–9 colours:
+comes mainly from printer M3, the only machine that can print 8–9 colours.
+A relaxation around M3 proves that no schedule can have less than 294 days of
+total tardiness, so the CP-SAT schedule is at most 9 % above the optimum:
 
 ![CP-SAT machine timeline](results/gantt_cpsat.png)
 
@@ -49,14 +51,14 @@ See [`data/README.md`](data/README.md) and
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python -m src.run_all                 # everything (~2 min, CP-SAT runs 120 s)
-python -m src.run_all --cpsat-time 30 # quicker CP-SAT run
+python -m src.run_all                 # everything (~10 min: 5 CP-SAT runs x 120 s)
+python -m src.run_all --cpsat-runs 1  # quicker: one CP-SAT run (~2 min)
 python -m src.run_all --reuse-cpsat   # keep the saved CP-SAT schedule
 python -m pytest
 ```
 
 Each step can also run on its own: `python -m src.load_data`,
-`src.infinite_plan`, `src.dispatching`, `src.cpsat_scheduler`.
+`src.infinite_plan`, `src.dispatching`, `src.cpsat_scheduler`, `src.lower_bound`.
 
 ## Layout
 
@@ -68,12 +70,13 @@ src/load_data.py        data adapter and cleaning
 src/infinite_plan.py    MRP backward plan + CRP overload analysis
 src/dispatching.py      ERP plan as executed, EDD and SPT dispatching
 src/cpsat_scheduler.py  CP-SAT flexible job shop (min total tardiness)
+src/lower_bound.py      proven lower bound (single-machine relaxation on M3)
 src/validate.py         schedule feasibility checks
 src/metrics.py          tardiness, flow time, makespan, utilisation
 src/plots.py            heatmaps, Gantt charts, comparison chart
 src/run_all.py          full pipeline -> results/
 results/                schedules, metrics, charts (generated)
-tests/                  pytest (38 tests)
+tests/                  pytest (42 tests)
 docs/                   data cleaning, methods, references, ERP adapter guide
 ```
 

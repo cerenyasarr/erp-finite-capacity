@@ -52,6 +52,13 @@ code follow at the end.
 42. Zeng, Y., Liao, Z., Dai, Y., et al. (2022). [Hybrid intelligence for dynamic job-shop scheduling with deep reinforcement learning and attention mechanism](https://arxiv.org/pdf/2201.00548). arXiv:2201.00548.
 43. Zhang, L., et al. (2026). [DScheLLM: Enabling dynamic scheduling through a fine-tuned dual-system large language model](https://arxiv.org/pdf/2601.09100). arXiv:2601.09100.
 
+## Added in week 2
+
+These references are not in the survey; they support methods added during
+implementation.
+
+44. Emmons, H. (1969). [One-machine sequencing to minimize certain functions of job tardiness](https://doi.org/10.1287/opre.17.4.701). *Operations Research*, 17(4), 701–715. Used for the dominance rule in the lower bound (`src/lower_bound.py`).
+
 ## Dataset
 
 - Tarigan, M. (2025). *Data for Flexible Packaging Scheduling* (Version 1). Mendeley Data. https://doi.org/10.17632/h66hb89k6z.1. Licence CC BY 4.0.
@@ -80,6 +87,7 @@ Numbers refer to the list above; methods are described in [`methods.md`](methods
 | Dispatching rules (EDD, SPT) | 7, 28, 29 |
 | Flexible job shop problem and its evaluation | 10, 15 |
 | Constraint programming for (flexible) job shops, as with CP-SAT | 16, 18, 23, 25 |
+| Lower bound by single-machine relaxation with a dominance rule | 11, 44 |
 | Machine learning for processing and lead times (future work: needs realized durations) | 17, 20, 24, 31, 35, 38 |
 | Reinforcement learning and graph neural networks for dispatching (related work) | 9, 19, 21, 26, 33, 36, 39, 42 |
 | LLM-assisted modelling and scheduling (future work) | 1, 2, 3, 4, 13, 43 |

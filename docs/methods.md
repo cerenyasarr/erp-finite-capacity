@@ -140,8 +140,8 @@ Every schedule below passes the validator. The infinite plan does not: it has
 | ERP plan as executed | 4,930 | 59 of 59 | 147.0 | 121.1 | 210.0 | 6 |
 | EDD | 673 | 29 of 59 | 53.5 | 38.8 | 113.5 | 15 |
 | SPT | 507 | 14 of 59 | 87.0 | 27.5 | 122.0 | 14 |
-| CP-SAT (120 s) | 346 | 11 of 59 | 73.5 | 33.4 | 114.1 | 15 |
-| *Lower bound (CP-SAT)* | *220* | | | | | |
+| CP-SAT (best of 5 × 120 s) | 323 | 10 of 59 | 80.0 | 33.8 | 115.0 | 14 |
+| *Proven lower bound (section 6.1)* | *294* | | | | | |
 
 - **Trusting the ERP plan is very costly.** Every order is late, by 84 days
   on average, because 6 machines take all the work while 9 stay idle.
@@ -153,12 +153,13 @@ Every schedule below passes the validator. The infinite plan does not: it has
 - **M3 sets a floor.** The 35 jobs only M3 can print need 99.4 days of M3
   time, while the last deadline is day 64. Under every rule M3 is the busiest
   machine (81–88 %), so some tardiness cannot be avoided.
-- **CP-SAT cuts total tardiness by another 32 % compared with SPT** (49 %
+- **CP-SAT cuts total tardiness by another 36 % compared with SPT** (52 %
   compared with EDD, 93 % compared with the ERP plan as executed), with fewer
-  tardy orders (11) and a smaller worst case than SPT.
-- **The optimum lies between 220 and 346 days.** No schedule can do better
-  than 220 days, so CP-SAT's solution is at most 36.5 % above the optimum.
-  The gap is probably mostly a weak bound, not a weak solution.
+  tardy orders (10) and a smaller worst case than SPT.
+- **The optimum lies between 294 and 323 days.** No schedule can do better
+  than 294.3 days (section 6.1), so the CP-SAT schedule is at most 9.0 %
+  above the optimum. Proving the exact optimum was not achieved: CP-SAT's
+  own bound stays at 219.6 days even after 10 minutes.
 
 ## 6. CP-SAT flexible job shop (`src/cpsat_scheduler.py`)
 
@@ -168,15 +169,18 @@ Google OR-Tools CP-SAT:
 - For each operation and each eligible machine there is an *optional*
   interval. Exactly one of them is chosen, which assigns the machine.
 - The intervals on one machine may not overlap (finite capacity).
+- Identical machines (M7/M8 and M10/M11: same eligible operations, same
+  times) are modelled as one pool with a cumulative capacity of 2. This
+  removes symmetric solutions (job on M7 vs. the same job on M8) without
+  losing any schedule; afterwards each pooled operation is assigned to a free
+  machine of its pool. The pools are detected from the data automatically.
 - An order's operations follow its routing (precedence), and the first one
   cannot start before the order's InDate (release).
 - Objective: minimise total tardiness, Σ max(0, completion − deadline).
 
-The search is warm-started (hinted) with the best dispatching schedule (SPT).
-It runs with a fixed random seed (42), 8 workers and a 120 s time limit
-(`src/config.py`). CP-SAT also proves a **lower bound**: no schedule can have
-less total tardiness than this. The gap between the solution and the bound
-shows how far from optimal the solution can be at most.
+Each run is warm-started (hinted) with the best dispatching schedule (SPT)
+and runs 120 s on 8 workers. We make **5 independent runs** with seeds
+42–46 and keep the best (`src/config.py`).
 
 **Why.** Dispatching rules make one greedy decision at a time and never
 revisit it. CP-SAT considers machine choice and sequence together and keeps
@@ -186,15 +190,50 @@ intervals is a proven way to solve such problems (Meng et al., 2021; Kovács
 et al., 2021; Lan & Berkhout, 2025). Starting from the dispatching schedule
 guarantees the result is never worse than the best rule.
 
-**Notes.**
-- With a time limit and parallel workers the search is not fully
-  deterministic. Two 120 s runs gave 339.2 and 346.1 days, so treat the
-  numbers below as ± a few percent. The exact schedule used in the report is
-  saved in `results/schedule_cpsat.csv`, and its solver details in
-  `results/cpsat_log.json`.
-- In OR-Tools 9.15, `objective_value` at the time limit was sometimes a bit
-  higher than the returned solution's real value. We therefore compute the
-  objective from the returned solution itself.
+**Why several runs.** With a time limit and parallel workers, CP-SAT is not
+reproducible, and on this instance the spread is large. The five 120 s runs
+gave 323.4, 355.3, 351.9, 340.1 and 356.5 days; earlier single runs of 120 s
+and 600 s fell in the same 320–357 range. Longer runs did not help reliably
+(one 600 s run ended at 351.7 days). Reporting the best of several seeded
+runs, together with the spread, is more honest than one lucky or unlucky
+run. All five schedules are feasible; the best one is saved in
+`results/schedule_cpsat.csv`, all run results in `results/cpsat_log.json`.
+
+**Note.** In OR-Tools 9.15, `objective_value` at the time limit was
+sometimes a bit higher than the returned solution's real value. We therefore
+compute the objective from the returned solution itself.
+
+### 6.1 Proven lower bound (`src/lower_bound.py`)
+
+**What.** A lower bound says how good any schedule can possibly be, so it
+tells how far our best schedule can be from the true optimum. CP-SAT's own
+bound is weak here (219.6 days, and it did not move in 10 minutes). We
+compute a stronger one by relaxing the problem until it can be solved
+exactly:
+
+1. Keep only the 35 printing operations that only M3 can do; every other
+   machine gets infinite capacity. After printing, each order then needs at
+   least its *tail*: the fastest time of its remaining operations.
+2. Set all release dates to 0.
+3. Orders without such an operation count as 0 tardiness.
+
+Each step can only lower the optimum, so the optimum of the relaxed problem
+is a valid lower bound. What remains is the classical single-machine total
+tardiness problem with due dates d' = deadline − tail. We solve it exactly
+by dynamic programming over job sets, pruned with Emmons' dominance rule: if
+job i is not longer than job j and not due later, some optimal sequence puts
+i first (Emmons, 1969). The DP needs 70,488 states and 0.4 s. The tests
+check it against brute force on 300 random small instances.
+
+**Result.** Lower bound = **294.3 days**. The best CP-SAT schedule (323.4
+days) is therefore at most 9.0 % above the optimum. The bound also shows
+that almost all the remaining tardiness is caused by M3: even with infinite
+capacity everywhere else, M3 alone forces 294 days of tardiness.
+
+**Why.** Without a bound, "CP-SAT found 323 days" says nothing about
+quality. A relaxation around the bottleneck is the classical way to bound
+scheduling problems, and it uses the same bottleneck view as the theory of
+constraints (Duclos & Spencer, 1995).
 
 ## 7. Schedule validator (`src/validate.py`)
 

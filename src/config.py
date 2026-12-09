@@ -96,4 +96,5 @@ ROUTING_SEPARATOR = "-"
 # Run parameters (used by later pipeline steps)
 # --------------------------------------------------------------------------
 SEED = 42
-CPSAT_TIME_LIMIT_S = 120
+CPSAT_TIME_LIMIT_S = 120   # per run
+CPSAT_RUNS = 5             # independent runs (seeds SEED, SEED+1, ...); best kept

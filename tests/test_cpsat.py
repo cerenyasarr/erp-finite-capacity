@@ -45,6 +45,17 @@ def test_toy_uses_second_machine():
     assert order_results(s, t["orders"])["tardiness_min"].sum() == 0
 
 
+def test_identical_machines_are_pooled_and_assigned():
+    """Two identical machines: pooled in the model, both used in the schedule."""
+    t = _toy([{"M1": 100, "M2": 100}, {"M1": 100, "M2": 100}, {"M1": 100, "M2": 100}], [100, 100, 200])
+    s, info = solve(t, time_limit_s=10, workers=1)
+    assert info["machine_pools"] == ["M1+M2"]
+    assert info["status"] == "OPTIMAL"
+    assert set(s["machine"]) == {"M1", "M2"}
+    assert order_results(s, t["orders"])["tardiness_min"].sum() == 0
+    assert_valid(s, t)
+
+
 @pytest.fixture(scope="module")
 def real():
     tables = clean()[0]
@@ -62,6 +73,8 @@ def test_real_not_worse_than_warm_start(real):
     tables, hint, s, info = real
     assert summary(s, tables, "cpsat")["total_tardiness_d"] <= summary(hint, tables, "hint")["total_tardiness_d"]
     assert info["lower_bound_min"] <= info["objective_total_tardiness_min"]
+    assert info["lower_bound_min"] >= info["relaxation_bound_min"] > info["solver_bound_min"]
+    assert info["machine_pools"] == ["M10+M11", "M7+M8"]
 
 
 def test_objective_matches_metrics(real):

@@ -1,14 +1,43 @@
 {
   "status": "FEASIBLE",
-  "objective_total_tardiness_min": 498399.0,
-  "lower_bound_min": 316245.0,
-  "gap_pct": 36.54782613929803,
-  "wall_time_s": 120.04,
+  "objective_total_tardiness_min": 465766.0,
+  "lower_bound_min": 423794,
+  "solver_bound_min": 316245.0,
+  "relaxation_bound_min": 423794,
+  "relaxation_machine": "M3",
+  "machine_pools": [
+    "M10+M11",
+    "M7+M8"
+  ],
+  "gap_pct": 9.011391986534012,
+  "wall_time_s": 120.07,
   "time_limit_s": 120,
   "seed": 42,
   "workers": 8,
   "n_operations": 237,
   "n_alternatives": 667,
   "warm_start": true,
-  "hint": "spt"
+  "hint": "spt",
+  "runs": [
+    {
+      "seed": 42,
+      "total_tardiness_d": 323.45
+    },
+    {
+      "seed": 43,
+      "total_tardiness_d": 355.27
+    },
+    {
+      "seed": 44,
+      "total_tardiness_d": 351.92
+    },
+    {
+      "seed": 45,
+      "total_tardiness_d": 340.15
+    },
+    {
+      "seed": 46,
+      "total_tardiness_d": 356.46
+    }
+  ]
 }

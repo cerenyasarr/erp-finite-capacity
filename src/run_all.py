@@ -1,8 +1,8 @@
 """Full pipeline: raw data -> clean tables -> every method -> metrics and charts.
 
 Run:
-    python -m src.run_all                    # everything, CP-SAT with the default time limit
-    python -m src.run_all --cpsat-time 30    # shorter CP-SAT run
+    python -m src.run_all                    # everything: 5 CP-SAT runs x 120 s (~10 min)
+    python -m src.run_all --cpsat-runs 1     # one CP-SAT run (~2 min)
     python -m src.run_all --reuse-cpsat      # keep results/schedule_cpsat.csv
 
 Out (results/):
@@ -20,7 +20,7 @@ import json
 import pandas as pd
 
 from src import config, infinite_plan, load_data, plots
-from src.cpsat_scheduler import best_dispatching, solve
+from src.cpsat_scheduler import solve_best_of
 from src.dispatching import run as run_dispatching
 from src.metrics import summary
 from src.validate import assert_valid, violation_counts
@@ -36,7 +36,10 @@ LABELS = {
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--cpsat-time", type=float, default=config.CPSAT_TIME_LIMIT_S)
+    ap.add_argument("--cpsat-time", type=float, default=config.CPSAT_TIME_LIMIT_S,
+                    help="time limit per CP-SAT run in seconds")
+    ap.add_argument("--cpsat-runs", type=int, default=config.CPSAT_RUNS,
+                    help="independent CP-SAT runs (seeds 42, 43, ...); the best is kept")
     ap.add_argument("--reuse-cpsat", action="store_true",
                     help="use the saved results/schedule_cpsat.csv instead of solving again")
     args = ap.parse_args(argv)
@@ -67,9 +70,7 @@ def main(argv: list[str] | None = None) -> None:
         info = json.loads(log_path.read_text())
         print("    reusing saved schedule")
     else:
-        hint_name, hint = best_dispatching(tables)
-        schedules["cpsat"], info = solve(tables, hint, time_limit_s=args.cpsat_time)
-        info["hint"] = hint_name
+        schedules["cpsat"], info = solve_best_of(tables, time_limit_s=args.cpsat_time, runs=args.cpsat_runs)
         log_path.write_text(json.dumps(info, indent=2) + "\n")
     assert_valid(schedules["cpsat"], tables, "cpsat")
 
@@ -118,11 +119,19 @@ def _summary_markdown(metrics: pd.DataFrame, info: dict) -> str:
         lines.append(f"| {LABELS[r.method]} | {feas} | {r.total_tardiness_d:.1f} | {r.tardy_orders} | "
                      f"{r.max_tardiness_d:.1f} | {r.mean_flow_d:.1f} | {r.makespan_d:.1f} | {r.machines_used} |")
     lb = info["lower_bound_min"] / config.MINUTES_PER_DAY
+    runs = info.get("runs") or [{"seed": info["seed"],
+                                 "total_tardiness_d": info["objective_total_tardiness_min"] / config.MINUTES_PER_DAY}]
+    seeds = ", ".join(str(r["seed"]) for r in runs)
+    values = ", ".join(f"{r['total_tardiness_d']:.1f}" for r in runs)
     lines += [
         "",
-        f"CP-SAT: status {info['status']}, {info['wall_time_s']} s, seed {info['seed']}, "
-        f"{info['workers']} workers, warm start from {info.get('hint', '?').upper()}. "
-        f"Proven lower bound on total tardiness: {lb:.1f} days (gap {info['gap_pct']:.1f} %).",
+        f"CP-SAT: best of {len(runs)} run(s) of {info['time_limit_s']:.0f} s each "
+        f"(seeds {seeds}; total tardiness {values} days), {info['workers']} workers, "
+        f"warm start from {str(info.get('hint', '?')).upper()}.",
+        "",
+        f"Proven lower bound on total tardiness: {lb:.1f} days (single-machine relaxation on "
+        f"{info.get('relaxation_machine')}, see src/lower_bound.py). The best schedule is therefore "
+        f"at most {info['gap_pct']:.1f} % above the optimum.",
         "",
     ]
     return "\n".join(lines)
