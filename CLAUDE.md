@@ -116,5 +116,7 @@ docs/team.md            task distribution + meeting notes — WAIT for the user'
 - Local folder is a clone of github.com/cerenyasarr/erp-finite-capacity (branch main). Python 3.12 venv in `.venv` (system python is 3.14).
 - Done: `src/config.py`, `src/load_data.py` (+ data/README.md, docs/data_cleaning.md), `src/infinite_plan.py` (MRP backward plan + CRP overload, results/*.csv), docs/methods.md sections 1–3; 17 pytest tests pass.
 - Infinite plan result: 152 of 231 loaded machine-days overloaded, ≈7,790 h overload, 9 machines idle (all work on fastest machine); order 7 must start 7.5 days before InDate.
-- Next: validator, ERP-plan-as-executed, EDD/SPT, then CP-SAT, then metrics/plots, run_all, remaining docs.
+- Done (2nd step): `src/validate.py`, `src/metrics.py`, `src/dispatching.py` (ERP plan as executed, EDD, SPT via Giffler–Thompson with earliest-completion machine choice); 30 tests pass. Total tardiness: ERP-as-executed 4,930 d (59/59 late), EDD 673 d (29 late), SPT 507 d (14 late, but order 7 is 87 d late). M3-only work = 99.4 days vs 64-day horizon.
+- Ceren did not know EDD/SPT; explain new methods simply (in Turkish) before or while implementing them.
+- Next: CP-SAT (warm start from best dispatching schedule), plots, run_all, docs/references.md, docs/erp_adapter.md.
 - Task distribution: the user will provide it at the end.

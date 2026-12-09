@@ -5,7 +5,7 @@ Literature references will be linked to the week-1 survey in
 `docs/references.md`. Assumptions are listed in
 [`data_cleaning.md`](data_cleaning.md#4-modelling-assumptions).
 
-Status: sections 1–3 are implemented; sections 4–8 are planned.
+Status: sections 1–5, 7 and 8 are implemented; section 6 (CP-SAT) is planned.
 
 ## 1. Data adapter (`src/load_data.py`)
 
@@ -76,16 +76,69 @@ to about 155 % of the horizon. Rebalancing cannot remove that bottleneck, so
 some tardiness is unavoidable. The finite-capacity methods below must
 therefore (a) use the idle machines and (b) sequence the M3 queue well.
 
-## 4. ERP plan as executed (planned)
+## 4. ERP plan as executed (`src/dispatching.py`)
 
-Follow the infinite plan's sequence and fixed machines on real capacity (one
-job at a time per machine). This shows what happens if the shop simply trusts
-the ERP plan.
+**What.** Each operation keeps the machine the infinite plan gave it, and each
+machine keeps the plan's sequence (by planned start). An order is released to
+the shop at the later of its InDate and its MRP planned start, as an MRP system
+would release it. Each operation then starts as soon as its machine is free
+and its previous operation is done. One job runs on a machine at a time.
 
-## 5. Dispatching rules: EDD and SPT (planned)
+**Why.** This shows what really happens if the shop trusts the ERP plan
+without a capacity check. It is the "before" picture for every
+finite-capacity method.
 
-Non-delay list scheduling with machine choice. These are simple, widely used
-finite-capacity baselines.
+## 5. Dispatching rules: EDD and SPT (`src/dispatching.py`)
+
+**What.** A dispatching rule decides which waiting job a machine takes next:
+
+- **EDD (Earliest Due Date):** the job whose order is due first.
+- **SPT (Shortest Processing Time):** the job with the shortest processing
+  time on that machine.
+
+Our machines can be chosen (a flexible job shop), so we use Giffler–Thompson
+style list scheduling with a machine choice:
+
+1. Each order's next unscheduled operation is a candidate.
+2. Find the earliest possible finish time C\* over all candidates and their
+   eligible machines; call that machine m\*.
+3. The conflict set is the candidates that could start on m\* before C\*.
+4. The rule (EDD or SPT) picks one of them; ties go to the lower order id.
+5. The chosen operation goes to the eligible machine where it finishes
+   first (earliest completion time).
+
+Step 2 uses the earliest *finish*, not the earliest start. Otherwise a job
+could be put on a very slow free machine (for example M13, 10 m/min) while a
+fast machine is about to free up.
+
+**Why.** Dispatching rules are the simplest and most widely used way to turn
+work into a feasible schedule on the shop floor. They are fast and easy to
+explain, which makes them the natural baseline: an optimisation method is
+only worth its cost if it beats them. EDD targets due dates; SPT clears short
+jobs quickly. Comparing both shows the trade-off.
+
+## Results so far (`results/dispatching_metrics.csv`)
+
+Every schedule below passes the validator. The infinite plan does not: it has
+191 overlaps on machines and starts order 7 before its release.
+
+| Method | Total tardiness (days) | Tardy orders | Max tardiness (days) | Mean flow time (days) | Makespan (days) | Machines used |
+|---|---|---|---|---|---|---|
+| Infinite plan (on paper) | 0 | 0 | 0 | – | 64 | 6 |
+| ERP plan as executed | 4,930 | 59 of 59 | 147.0 | 121.1 | 210.0 | 6 |
+| EDD | 673 | 29 of 59 | 53.5 | 38.8 | 113.5 | 15 |
+| SPT | 507 | 14 of 59 | 87.0 | 27.5 | 122.0 | 14 |
+
+- **Trusting the ERP plan is very costly.** Every order is late, by 84 days
+  on average, because 6 machines take all the work while 9 stay idle.
+- **Simple rules already reduce total tardiness by 86–90 %**, mainly because
+  they use the idle machines.
+- **SPT has fewer tardy orders, but larger extreme delays.** It keeps pushing
+  long jobs back: order 7, the longest job, is 87 days late under SPT but
+  13 days late under EDD.
+- **M3 sets a floor.** The 35 jobs only M3 can print need 99.4 days of M3
+  time, while the last deadline is day 64. Under every rule M3 is the busiest
+  machine (81–88 %), so some tardiness cannot be avoided.
 
 ## 6. CP-SAT flexible job shop (planned)
 
@@ -94,15 +147,24 @@ per machine, precedence within each order, release dates, and minimum total
 tardiness as the objective. It is warm-started from the best dispatching
 schedule, with a fixed seed and time limit.
 
-## 7. Schedule validator (planned)
+## 7. Schedule validator (`src/validate.py`)
 
-Checks every schedule for overlaps, precedence, eligibility and release dates.
-It is used by the tests and by `run_all`.
+**What.** Checks that every operation is scheduled once, on an eligible
+machine, with the right duration, in routing order, not before its order's
+release, and that no machine runs two operations at once.
 
-## 8. Metrics (planned)
+**Why.** A schedule that looks good but breaks a constraint is worthless.
+Every method's output is checked automatically, in the tests and when the
+pipeline runs. The same checks also prove that the infinite plan cannot be
+executed.
+
+## 8. Metrics (`src/metrics.py`)
 
 Total, mean and maximum tardiness (days), number and percentage of tardy
-orders, makespan, machine utilisation and solver time.
+orders, mean flow time (completion − release), makespan, number of machines
+used, mean utilisation of the machines used, and solver time. The main
+objective is unweighted total tardiness, because the direction of the
+priority field is unknown.
 
 ## Not possible with this data
 

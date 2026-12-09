@@ -7,8 +7,8 @@ executed on the real machines. This project turns such a plan into a feasible
 finite-capacity schedule and measures the difference.
 
 > Status: week 2, work in progress. Done: data adapter and cleaning, the
-> infinite-capacity (MRP) plan and overload analysis. Next: finite-capacity
-> scheduling (EDD/SPT, CP-SAT).
+> infinite-capacity (MRP) plan and overload analysis, schedule validator,
+> "ERP plan as executed", EDD and SPT dispatching. Next: CP-SAT, plots, run_all.
 
 ## Data
 
@@ -24,6 +24,7 @@ python3.12 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m src.load_data       # raw xlsx -> data/processed/*.csv + cleaning_log.md
 python -m src.infinite_plan   # MRP plan + overload analysis -> results/
+python -m src.dispatching     # ERP plan as executed, EDD, SPT -> results/
 python -m pytest
 ```
 
@@ -35,6 +36,9 @@ data/processed/      cleaned tables (generated)
 src/config.py        paths, assumptions, parameters
 src/load_data.py     data adapter and cleaning
 src/infinite_plan.py MRP backward plan + CRP overload analysis
+src/dispatching.py   ERP plan as executed, EDD and SPT dispatching
+src/validate.py      schedule feasibility checks
+src/metrics.py       tardiness, flow time, makespan, utilisation
 results/             schedules and analysis output (generated)
 tests/               pytest
 docs/                data cleaning, methods, references

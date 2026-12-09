@@ -1,0 +1,4 @@
+method,total_tardiness_d,mean_tardiness_d,max_tardiness_d,tardy_orders,tardy_pct,mean_flow_d,makespan_d,machines_used,mean_util_used_pct
+erp_executed,4929.67,83.55,147.01,59,100.00,121.11,210.01,6,41.93
+edd,673.04,11.41,53.55,29,49.15,38.84,113.55,15,35.26
+spt,507.26,8.60,87.02,14,23.73,27.47,122.02,14,34.87
