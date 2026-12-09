@@ -1,0 +1,14 @@
+{
+  "status": "FEASIBLE",
+  "objective_total_tardiness_min": 498399.0,
+  "lower_bound_min": 316245.0,
+  "gap_pct": 36.54782613929803,
+  "wall_time_s": 120.04,
+  "time_limit_s": 120,
+  "seed": 42,
+  "workers": 8,
+  "n_operations": 237,
+  "n_alternatives": 667,
+  "warm_start": true,
+  "hint": "spt"
+}

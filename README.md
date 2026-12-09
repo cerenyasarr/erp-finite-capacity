@@ -8,7 +8,7 @@ finite-capacity schedule and measures the difference.
 
 > Status: week 2, work in progress. Done: data adapter and cleaning, the
 > infinite-capacity (MRP) plan and overload analysis, schedule validator,
-> "ERP plan as executed", EDD and SPT dispatching. Next: CP-SAT, plots, run_all.
+> "ERP plan as executed", EDD and SPT dispatching, CP-SAT. Next: plots, run_all.
 
 ## Data
 
@@ -25,6 +25,7 @@ pip install -r requirements.txt
 python -m src.load_data       # raw xlsx -> data/processed/*.csv + cleaning_log.md
 python -m src.infinite_plan   # MRP plan + overload analysis -> results/
 python -m src.dispatching     # ERP plan as executed, EDD, SPT -> results/
+python -m src.cpsat_scheduler # CP-SAT (120 s; pass seconds as argument) -> results/
 python -m pytest
 ```
 
@@ -37,6 +38,7 @@ src/config.py        paths, assumptions, parameters
 src/load_data.py     data adapter and cleaning
 src/infinite_plan.py MRP backward plan + CRP overload analysis
 src/dispatching.py   ERP plan as executed, EDD and SPT dispatching
+src/cpsat_scheduler.py CP-SAT flexible job shop (min total tardiness)
 src/validate.py      schedule feasibility checks
 src/metrics.py       tardiness, flow time, makespan, utilisation
 results/             schedules and analysis output (generated)

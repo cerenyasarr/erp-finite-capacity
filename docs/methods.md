@@ -5,7 +5,7 @@ Literature references will be linked to the week-1 survey in
 `docs/references.md`. Assumptions are listed in
 [`data_cleaning.md`](data_cleaning.md#4-modelling-assumptions).
 
-Status: sections 1–5, 7 and 8 are implemented; section 6 (CP-SAT) is planned.
+Status: sections 1–8 are implemented. Plots and a single `run_all` script are next.
 
 ## 1. Data adapter (`src/load_data.py`)
 
@@ -117,7 +117,7 @@ explain, which makes them the natural baseline: an optimisation method is
 only worth its cost if it beats them. EDD targets due dates; SPT clears short
 jobs quickly. Comparing both shows the trade-off.
 
-## Results so far (`results/dispatching_metrics.csv`)
+## Results so far
 
 Every schedule below passes the validator. The infinite plan does not: it has
 191 overlaps on machines and starts order 7 before its release.
@@ -128,6 +128,8 @@ Every schedule below passes the validator. The infinite plan does not: it has
 | ERP plan as executed | 4,930 | 59 of 59 | 147.0 | 121.1 | 210.0 | 6 |
 | EDD | 673 | 29 of 59 | 53.5 | 38.8 | 113.5 | 15 |
 | SPT | 507 | 14 of 59 | 87.0 | 27.5 | 122.0 | 14 |
+| CP-SAT (120 s) | 346 | 11 of 59 | 73.5 | 33.4 | 114.1 | 15 |
+| *Lower bound (CP-SAT)* | *220* | | | | | |
 
 - **Trusting the ERP plan is very costly.** Every order is late, by 84 days
   on average, because 6 machines take all the work while 9 stay idle.
@@ -139,13 +141,46 @@ Every schedule below passes the validator. The infinite plan does not: it has
 - **M3 sets a floor.** The 35 jobs only M3 can print need 99.4 days of M3
   time, while the last deadline is day 64. Under every rule M3 is the busiest
   machine (81–88 %), so some tardiness cannot be avoided.
+- **CP-SAT cuts total tardiness by another 32 % compared with SPT** (49 %
+  compared with EDD, 93 % compared with the ERP plan as executed), with fewer
+  tardy orders (11) and a smaller worst case than SPT.
+- **The optimum lies between 220 and 346 days.** No schedule can do better
+  than 220 days, so CP-SAT's solution is at most 36.5 % above the optimum.
+  The gap is probably mostly a weak bound, not a weak solution.
 
-## 6. CP-SAT flexible job shop (planned)
+## 6. CP-SAT flexible job shop (`src/cpsat_scheduler.py`)
 
-OR-Tools CP-SAT model: one optional interval per eligible machine, no overlap
-per machine, precedence within each order, release dates, and minimum total
-tardiness as the objective. It is warm-started from the best dispatching
-schedule, with a fixed seed and time limit.
+**What.** A constraint programming model of the full problem, solved with
+Google OR-Tools CP-SAT:
+
+- For each operation and each eligible machine there is an *optional*
+  interval. Exactly one of them is chosen, which assigns the machine.
+- The intervals on one machine may not overlap (finite capacity).
+- An order's operations follow its routing (precedence), and the first one
+  cannot start before the order's InDate (release).
+- Objective: minimise total tardiness, Σ max(0, completion − deadline).
+
+The search is warm-started (hinted) with the best dispatching schedule (SPT).
+It runs with a fixed random seed (42), 8 workers and a 120 s time limit
+(`src/config.py`). CP-SAT also proves a **lower bound**: no schedule can have
+less total tardiness than this. The gap between the solution and the bound
+shows how far from optimal the solution can be at most.
+
+**Why.** Dispatching rules make one greedy decision at a time and never
+revisit it. CP-SAT considers machine choice and sequence together and keeps
+improving the whole schedule. The flexible job shop with optional intervals
+is the standard way to model it in CP-SAT. Starting from the dispatching
+schedule guarantees the result is never worse than the best rule.
+
+**Notes.**
+- With a time limit and parallel workers the search is not fully
+  deterministic. Two 120 s runs gave 339.2 and 346.1 days, so treat the
+  numbers below as ± a few percent. The exact schedule used in the report is
+  saved in `results/schedule_cpsat.csv`, and its solver details in
+  `results/cpsat_log.json`.
+- In OR-Tools 9.15, `objective_value` at the time limit was sometimes a bit
+  higher than the returned solution's real value. We therefore compute the
+  objective from the returned solution itself.
 
 ## 7. Schedule validator (`src/validate.py`)
 
