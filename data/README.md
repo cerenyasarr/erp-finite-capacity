@@ -1,11 +1,10 @@
 # Data
 
-## Why a proxy dataset
+## Why a public dataset
 
-The course ERP system has not been opened to students yet. Until it is, we use a
-public dataset with the same structure as an ERP/MRP export (machines, routings,
-products, orders with release and due dates). When the ERP export becomes
-available, only the data adapter (`src/load_data.py`) has to change; see
+We use a public dataset with the same structure as an ERP/MRP export (machines,
+routings, products, orders with release and due dates). To use other data, such
+as a company's Excel files, only the data adapter (`src/load_data.py`) has to change; see
 `docs/erp_adapter.md`.
 
 ## Source

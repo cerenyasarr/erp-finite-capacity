@@ -7,8 +7,7 @@ numbers produced by the code are in
 
 ## 1. Data source
 
-The course ERP system is not available to students yet, so we use a public
-proxy dataset: *Data for Flexible Packaging Scheduling* (M. Tarigan, Mendeley
+We use a public dataset with the structure of an ERP export: *Data for Flexible Packaging Scheduling* (M. Tarigan, Mendeley
 Data, 2025, DOI 10.17632/h66hb89k6z.1, CC BY 4.0). It describes a flexible
 packaging plant with 15 machines in 5 machine groups, 6 processes, 7 routings,
 26 product types and 59 customer orders. Details are in

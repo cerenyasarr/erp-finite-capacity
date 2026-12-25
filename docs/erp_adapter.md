@@ -1,7 +1,7 @@
-# Plugging in the course ERP export
+# Using other data: Excel files or an ERP export
 
-Today the pipeline runs on a public proxy dataset. When the course ERP system
-opens, only a new **data adapter** is needed: a module that reads the ERP
+The pipeline runs on a public dataset. To use other data, only a new
+**data adapter** is needed: a module that reads the Excel files or the ERP
 export and writes the same canonical tables to `data/processed/`. Every
 scheduling method, the validator, the metrics and the charts read only those
 tables, so they do not change.

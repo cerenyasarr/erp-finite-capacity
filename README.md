@@ -1,52 +1,94 @@
-# erp-finite-capacity
+# From Infinite to Finite Capacity
 
-SE 319 – Special Topics in Software Engineering, Group 1.
+SE 319 – Special Topics in Software Engineering, Maltepe University, Fall 2026–27.
+Group 1 term project. Instructor: Asst. Prof. Önder Tombuş.
 
-An ERP/MRP plan assumes infinite capacity: it looks fine on paper but cannot be
-executed on the real machines. This project turns such a plan into a feasible
-finite-capacity schedule and measures the difference.
+An ERP/MRP plan assumes that every machine has infinite capacity. It looks
+perfect on paper but cannot be executed, because a real machine runs one job at
+a time. This project turns such a plan into a feasible finite-capacity schedule
+with constraint programming and measures the difference.
 
-> Status: week 2. The full pipeline is in place: data adapter and cleaning,
-> the infinite-capacity (MRP) plan with overload analysis, a schedule
-> validator, "ERP plan as executed", EDD and SPT dispatching, CP-SAT, metrics
-> and charts, references and an ERP adapter guide. Still open: team page.
+**Final report:** [Word](deliverables/Final_Report.docx) · [PDF](deliverables/Final_Report.pdf)
 
 ## Results
+
+59 orders, 237 operations, 15 machines. Tardiness is how late an order finishes
+after its deadline; the total is the sum over all orders.
 
 | Method | Feasible | Total tardiness (days) | Tardy orders |
 |---|---|---|---|
 | Infinite-capacity plan (ERP/MRP output) | **no**: 191 machine overlaps | 0 on paper | 0 on paper |
-| ERP plan as executed | yes | 4,930 | 59 of 59 |
-| EDD dispatching | yes | 673 | 29 |
-| SPT dispatching | yes | 507 | 14 |
-| CP-SAT (best of 5 runs × 120 s) | yes | 323 | 10 |
+| ERP plan as executed | yes | 4,930 | 59 |
+| EDD rule (earliest due date first) | yes | 673 | 29 |
+| SPT rule (shortest job first) | yes | 507 | 14 |
+| **CP-SAT (constraint programming)** | yes | **323** | **10** |
 | Proven lower bound | | 294 | |
 
 ![Total tardiness by method](results/tardiness_by_method.png)
 
-The ERP plan overloads 6 machines (up to 890 % of a day's capacity) while
-9 machines stay idle:
+**Before.** The ERP plan overloads 6 machines, up to 890 % of a day's capacity,
+while 9 machines stay idle:
 
 ![Load of the infinite-capacity plan](results/load_heatmap_infinite_plan.png)
 
-CP-SAT uses every machine and never exceeds 100 %. Tardiness that remains
-comes mainly from printer M3, the only machine that can print 8–9 colours.
-A relaxation around M3 proves that no schedule can have less than 294 days of
-total tardiness, so the CP-SAT schedule is at most 9 % above the optimum:
+**After.** The CP-SAT schedule uses 14 machines and never exceeds 100 %. Most of
+the remaining tardiness comes from M3, the only printer for 8–9 colours:
 
 ![CP-SAT machine timeline](results/gantt_cpsat.png)
 
-Full table: [`results/summary.md`](results/summary.md). Methods and
-reasoning: [`docs/methods.md`](docs/methods.md).
+Full table: [`results/summary.md`](results/summary.md).
+
+## Where the numbers come from
+
+Nothing is typed in by hand. The code reads the dataset, applies the documented
+assumptions and calculates the rest.
+
+| Number | Calculation |
+|---|---|
+| Processing time | running meters ÷ (MinSpeed × Ratio Speed), rounded up, + setup time |
+| Tardiness of an order | max(0, completion − deadline) |
+| Machine load | planned minutes per day ÷ 1,440 |
+| 323.4 days | tardiness of all orders in the best CP-SAT run: 465,766 min ÷ 1,440 |
+| 294.3 days | exact optimum of an easier problem (only the 35 jobs that M3 alone can print): 423,794 min ÷ 1,440 |
+| 9.0 % optimality gap | (323.4 − 294.3) ÷ 323.4 |
+
+The true optimum lies between 294.3 and 323.4 days, so no schedule can improve
+on ours by more than 9.0 %.
+
+![Lower and upper bound](deliverables/figures/bounds.png)
+
+Section 6 of the report follows one order through the whole calculation.
+
+## Constraint programming
+
+In constraint programming we describe what a valid solution looks like, and a
+solver searches for the best one. We use CP-SAT from
+[Google OR-Tools](https://developers.google.com/optimization).
+
+![Constraint programming in this project](deliverables/figures/constraint_programming.png)
+
+**Why we used it.** The rule missing from the ERP plan, one job at a time on each
+machine, is a single built-in constraint in CP-SAT. It also decides machine and
+sequence together, while EDD and SPT take one decision at a time and never
+change it.
+
+**What it achieved.** 36 % less total tardiness than the best simple rule (SPT)
+and 93 % less than the ERP plan as executed. The cost is about ten minutes of
+computing and a longer mean flow time than SPT (33.8 against 27.5 days).
+
+Details: [`docs/methods.md`](docs/methods.md) and section 7 of the report.
 
 ## Data
 
-The course ERP system is not open to students yet, so we use a public proxy
-dataset (*Data for Flexible Packaging Scheduling*, Mendeley Data, CC BY 4.0).
-See [`data/README.md`](data/README.md) and
-[`docs/data_cleaning.md`](docs/data_cleaning.md).
+*Data for Flexible Packaging Scheduling* by M. Tarigan, Mendeley Data, 2025,
+[DOI 10.17632/h66hb89k6z.1](https://doi.org/10.17632/h66hb89k6z.1), CC BY 4.0.
+It has the structure of an ERP export: machines, routings, products and orders.
+To use other data, such as a company's Excel files or an ERP export, write a new
+adapter that produces the same tables; see [`docs/erp_adapter.md`](docs/erp_adapter.md).
 
 ## How to run
+
+Requires Python 3.12.
 
 ```bash
 python3.12 -m venv .venv && source .venv/bin/activate
@@ -54,11 +96,12 @@ pip install -r requirements.txt
 python -m src.run_all                 # everything (~10 min: 5 CP-SAT runs x 120 s)
 python -m src.run_all --cpsat-runs 1  # quicker: one CP-SAT run (~2 min)
 python -m src.run_all --reuse-cpsat   # keep the saved CP-SAT schedule
-python -m pytest
+python -m pytest                      # 42 tests
 ```
 
-Each step can also run on its own: `python -m src.load_data`,
-`src.infinite_plan`, `src.dispatching`, `src.cpsat_scheduler`, `src.lower_bound`.
+CP-SAT stops at a time limit and searches in parallel, so a new run can give a
+different total; our five runs gave 323 to 357 days. The schedule used in the
+report is saved in `results/schedule_cpsat.csv`; use `--reuse-cpsat` to keep it.
 
 ## Layout
 
@@ -77,15 +120,26 @@ src/plots.py            heatmaps, Gantt charts, comparison chart
 src/run_all.py          full pipeline -> results/
 results/                schedules, metrics, charts (generated)
 tests/                  pytest (42 tests)
-docs/                   data cleaning, methods, references, ERP adapter guide
+docs/                   data cleaning, methods, references, adapter guide, team
+deliverables/           final report and its figures
 ```
 
 ## Documents
 
-| Instructor's question | Where |
+| Topic | Where |
 |---|---|
-| Bibliography and references | [`docs/references.md`](docs/references.md) |
-| Where the data came from and how it was cleaned | [`data/README.md`](data/README.md), [`docs/data_cleaning.md`](docs/data_cleaning.md), [`data/processed/cleaning_log.md`](data/processed/cleaning_log.md) |
-| Which methods were used and why | [`docs/methods.md`](docs/methods.md) |
-| How the course ERP data will be plugged in | [`docs/erp_adapter.md`](docs/erp_adapter.md) |
-| Task distribution | `docs/team.md` (to be added) |
+| Data source and cleaning | [`data/README.md`](data/README.md), [`docs/data_cleaning.md`](docs/data_cleaning.md), [`cleaning_log.md`](data/processed/cleaning_log.md) |
+| Methods and reasoning | [`docs/methods.md`](docs/methods.md) |
+| Literature review | section 2 of the report |
+| References | [`docs/references.md`](docs/references.md) |
+| Task distribution | [`docs/team.md`](docs/team.md) |
+
+## Team
+
+| Member | Role |
+|---|---|
+| Ceren Yaşar | Data engineer |
+| Abdulalim Aldemir | Planning analyst (MRP/CRP) |
+| Doğukan Toprak | Scheduling developer (rules and validation) |
+| Muhammed Efe Taycı | Optimisation developer |
+| Mohamed Abouagwa | Integration and documentation |

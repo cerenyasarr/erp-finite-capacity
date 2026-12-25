@@ -1,7 +1,7 @@
 """Data adapter: raw dataset (xlsx) -> canonical, cleaned tables.
 
-This is the only module that knows the layout of the source files. When the
-course ERP export becomes available, a new adapter only has to produce the
+This is the only module that knows the layout of the source files. For other
+data (Excel files or an ERP export), a new adapter only has to produce the
 same canonical tables (see docs/erp_adapter.md); the rest of the pipeline
 reads data/processed/ and does not change.
 

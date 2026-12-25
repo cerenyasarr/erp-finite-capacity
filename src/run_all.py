@@ -130,8 +130,8 @@ def _summary_markdown(metrics: pd.DataFrame, info: dict) -> str:
         f"warm start from {str(info.get('hint', '?')).upper()}.",
         "",
         f"Proven lower bound on total tardiness: {lb:.1f} days (single-machine relaxation on "
-        f"{info.get('relaxation_machine')}, see src/lower_bound.py). The best schedule is therefore "
-        f"at most {info['gap_pct']:.1f} % above the optimum.",
+        f"{info.get('relaxation_machine')}, see src/lower_bound.py). No schedule can improve on "
+        f"the best one by more than {info['gap_pct']:.1f} % (optimality gap).",
         "",
     ]
     return "\n".join(lines)

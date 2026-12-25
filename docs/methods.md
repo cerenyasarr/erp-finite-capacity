@@ -14,9 +14,9 @@ every number and chart in this document.
 **What.** Reads the raw files, cleans them and writes canonical tables
 (machines, processes, routings, products, orders, operations, eligibility).
 
-**Why.** The course ERP export is not available yet. Keeping all
-source-specific code in one adapter means that, later, only a new adapter
-that writes the same tables is needed; every scheduling method stays the same.
+**Why.** Keeping all source-specific code in one adapter means that
+other data (Excel files or an ERP export) needs only a new adapter that writes
+the same tables; every scheduling method stays the same.
 This follows industrial practice, where the ERP stays the system of record
 and a separate scheduling layer reads orders and routings from it (Barták et
 al., 2010; Fraunhofer ICNAP, 2025).
@@ -157,8 +157,8 @@ Every schedule below passes the validator. The infinite plan does not: it has
   compared with EDD, 93 % compared with the ERP plan as executed), with fewer
   tardy orders (10) and a smaller worst case than SPT.
 - **The optimum lies between 294 and 323 days.** No schedule can do better
-  than 294.3 days (section 6.1), so the CP-SAT schedule is at most 9.0 %
-  above the optimum. Proving the exact optimum was not achieved: CP-SAT's
+  than 294.3 days (section 6.1), so no schedule can improve on CP-SAT's by
+  more than 9.0 %. Proving the exact optimum was not achieved: CP-SAT's
   own bound stays at 219.6 days even after 10 minutes.
 
 ## 6. CP-SAT flexible job shop (`src/cpsat_scheduler.py`)
@@ -225,8 +225,9 @@ job i is not longer than job j and not due later, some optimal sequence puts
 i first (Emmons, 1969). The DP needs 70,488 states and 0.4 s. The tests
 check it against brute force on 300 random small instances.
 
-**Result.** Lower bound = **294.3 days**. The best CP-SAT schedule (323.4
-days) is therefore at most 9.0 % above the optimum. The bound also shows
+**Result.** Lower bound = **294.3 days**. No schedule can therefore improve on
+the best CP-SAT schedule (323.4 days) by more than 9.0 %: the optimality gap is
+(323.4 − 294.3) / 323.4. The bound also shows
 that almost all the remaining tardiness is caused by M3: even with infinite
 capacity everywhere else, M3 alone forces 294 days of tardiness.
 

@@ -52,12 +52,13 @@ code follow at the end.
 42. Zeng, Y., Liao, Z., Dai, Y., et al. (2022). [Hybrid intelligence for dynamic job-shop scheduling with deep reinforcement learning and attention mechanism](https://arxiv.org/pdf/2201.00548). arXiv:2201.00548.
 43. Zhang, L., et al. (2026). [DScheLLM: Enabling dynamic scheduling through a fine-tuned dual-system large language model](https://arxiv.org/pdf/2601.09100). arXiv:2601.09100.
 
-## Added in week 2
+## Added during implementation
 
-These references are not in the survey; they support methods added during
-implementation.
+These references are not in the survey; they support methods added later.
 
 44. Emmons, H. (1969). [One-machine sequencing to minimize certain functions of job tardiness](https://doi.org/10.1287/opre.17.4.701). *Operations Research*, 17(4), 701–715. Used for the dominance rule in the lower bound (`src/lower_bound.py`).
+45. Du, J., & Leung, J. Y.-T. (1990). [Minimizing total tardiness on one machine is NP-hard](https://doi.org/10.1287/moor.15.3.483). *Mathematics of Operations Research*, 15(3), 483–495. Used to explain why the problem is hard.
+46. Rossi, F., van Beek, P., & Walsh, T. (Eds.). (2006). *Handbook of constraint programming*. Elsevier. Used for the explanation of constraint programming.
 
 ## Dataset
 
