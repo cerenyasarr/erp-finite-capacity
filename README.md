@@ -134,12 +134,19 @@ deliverables/           final report and its figures
 | References | [`docs/references.md`](docs/references.md) |
 | Task distribution | [`docs/team.md`](docs/team.md) |
 
-## Team
+## Team and contributions
 
-| Member | Role |
-|---|---|
-| Ceren Yaşar | Data engineer |
-| Abdulalim Aldemir | Planning analyst (MRP/CRP) |
-| Doğukan Toprak | Scheduling developer (rules and validation) |
-| Muhammed Efe Taycı | Optimisation developer |
-| Mohamed Abouagwa | Integration and documentation |
+This is a group project by five students. The repository is hosted on Ceren's
+GitHub account and the work was uploaded from there, so the commit history shows
+one name. It does not show who did what; the table below does.
+
+| Member | Role | Main contribution |
+|---|---|---|
+| Ceren Yaşar | Data engineer | Data adapter and cleaning; report sections on data, calculations and constraint programming |
+| Abdulalim Aldemir | Planning analyst (MRP/CRP) | Infinite-capacity plan and overload analysis |
+| Doğukan Toprak | Scheduling developer | ERP plan as executed, EDD and SPT rules, validator, metrics |
+| Muhammed Efe Taycı | Optimisation developer | CP-SAT model and experiments, lower bound |
+| Mohamed Abouagwa | Integration and documentation | Pipeline, charts, documentation, report and slide editing |
+
+The literature survey and the choice of methods and assumptions were done by all
+members. Files and report sections per member: [`docs/team.md`](docs/team.md).
