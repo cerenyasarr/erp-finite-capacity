@@ -2,7 +2,7 @@
 
 | File | Content |
 |---|---|
-| [`Final_Report.docx`](Final_Report.docx), [`Final_Report.pdf`](Final_Report.pdf) | Final report |
+| [`Final_Report.pdf`](Final_Report.pdf) | Final report |
 | [`figures/`](figures/) | Figures used in the report; the other charts are in [`../results/`](../results/) |
 
 Regenerate the figures from the repository root:

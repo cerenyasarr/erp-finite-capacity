@@ -8,7 +8,7 @@ perfect on paper but cannot be executed, because a real machine runs one job at
 a time. This project turns such a plan into a feasible finite-capacity schedule
 with constraint programming and measures the difference.
 
-**Final report:** [Word](deliverables/Final_Report.docx) · [PDF](deliverables/Final_Report.pdf)
+**Final report:** [PDF](deliverables/Final_Report.pdf)
 
 ## Results
 
